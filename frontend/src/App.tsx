@@ -18,7 +18,6 @@ const App = () => {
   }, [])
   return (
     <>
-      <div className="text-slate-900 font-bold">Frontend App</div>
       <ToastContainer />
       <AppRoutes />
     </>
