@@ -5,15 +5,11 @@ import type { Email } from '../types/email';
 interface EmailDetailModalProps {
   email: Email | null;
   onClose: () => void;
-  onCancel?: (emailId: number) => void;
 }
 
-const EmailDetailModal: React.FC<EmailDetailModalProps> = ({ email, onClose, onCancel }) => {
-  if (!email) return null;
-
-  const formatRecipients = (recipients: string[]) => {
-    return recipients.join(', ');
-  };
+const EmailDetailModal: React.FC<EmailDetailModalProps> = ({ email, onClose }) => {
+  if (!email) 
+    return null;
 
   const formatDate = (dateString: string) => {
     try {
@@ -144,15 +140,6 @@ const EmailDetailModal: React.FC<EmailDetailModalProps> = ({ email, onClose, onC
           </div>
 
           <div className="flex gap-3">
-            {email.status === 'SCHEDULED' && onCancel && (
-              <button
-                onClick={() => onCancel(email.id)}
-                className="px-4 py-2 text-red-600 hover:text-red-800 hover:bg-red-50 rounded-lg transition-colors"
-              >
-                Cancel Schedule
-              </button>
-            )}
-
             <button
               onClick={onClose}
               className="px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors"
