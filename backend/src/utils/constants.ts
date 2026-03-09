@@ -1,0 +1,16 @@
+export const EMAIL_QUEUE = "email-queue";
+export const EMAIL_DELAY = 1000;
+export const WORKER_CONCURRENCY_LEVEL = 10;
+
+export const PARENT_EMAIL_STATE = {
+    PROCESSING: "PROCESSING",
+    PARTIAL_FAILED: "PARTIAL_FAILED",
+    COMPLETED: "COMPLETED",
+    FAILED: "FAILED"
+}
+
+export const RECIPIENT_EMAIL_STATE = {
+    SCHEDULED: "SCHEDULED",
+    SENT: "SENT",
+    FAILED: "FAILED"
+}
