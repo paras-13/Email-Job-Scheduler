@@ -14,11 +14,11 @@ export interface AuthResponse {
 
 // Auth context type
 export interface AuthContextType {
-  user: User | null
-  token: string | null
-  isAuthenticated: boolean
-  isLoading: boolean
-  login: (token: string, user: User) => void
-  logout: () => void
-  setLoading: (loading: boolean) => void
+  user: User;
+  token: string;
+  isAuthenticated: boolean;
+  isLoading: boolean;
+  login: (token: string, user: User) => void;
+  logout: () => void;
+  setLoading: (loading: boolean) => void;
 }
