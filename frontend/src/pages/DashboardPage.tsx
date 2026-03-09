@@ -6,9 +6,10 @@ import Profile from '../components/Layout/Profile';
 import SideTab from '../components/Layout/SideTab';
 import EmailCard from '../components/EmailCard';
 import EmailDetailModal from '../components/EmailDetailModal';
-import type { Email } from '../types/email';
+import type { Email, FetchEmailRequest } from '../types/email';
 import { getEmails } from '../api/email.api';
 import { toast } from 'react-toastify';
+import { EMAIL_STATE } from '../utils/constants';
 
 type TabType = 'scheduled' | 'sent';
 
@@ -39,18 +40,25 @@ const DashboardPage = () => {
         setSelectedEmail(null);
     };
 
-    const handleCancelEmail = async (emailId: number) => {
-        toast.info('Cancel email functionality will be implemented with job queue');
-        setShowModal(false);
-    };
 
     useEffect(() => {
         const fetchEmails = async() => {
             setLoading(true);
             try {
-                const response = await getEmails(user.id);
-                console.log('Email response:', response);
-                setEmails(response.emailData || []);
+                const response: FetchEmailRequest[] = await getEmails(user.id);
+                const parsedEmails: Email[] = response.map((item) => ({
+                    id: item.email.id,
+                    subject: item.email.subject,
+                    bodyHtml: item.email.bodyHtml,
+                    sendAt: item.email.sendAt,
+                    status: item.email.status,
+                    createdAt: item.email.createdAt,
+                    completedAt: item.email.completedAt,
+                    sentAt: item.email.completedAt,
+                    recipients: item.recipients.map((r) => r.recipientEmail),
+                }));
+
+                setEmails(parsedEmails);
             }
             catch(err) {
                 console.error('Error loading emails:', err);
@@ -64,26 +72,31 @@ const DashboardPage = () => {
         fetchEmails();
     }, [user.id]);
 
-    // Calculate counts for SideTab
-    const scheduledCount = emails.filter(email => email.status === 'SCHEDULED').length;
-    const sentCount = emails.filter(email => email.status === 'SENT').length;
+    const scheduledCount = emails.filter((mail) => mail.status === EMAIL_STATE.PROCESSING).length;
+    const sentCount = emails.filter((mail) => mail.status === EMAIL_STATE.COMPLETED).length;
 
-    // Filter emails based on active tab
-    const filteredEmails = emails.filter(email =>
-        email.status.toLowerCase() === activeTab
-    );
+    const filteredEmails = emails.filter((mail) => (
+        activeTab === 'scheduled'
+            ? mail.status === EMAIL_STATE.PROCESSING
+            : mail.status === EMAIL_STATE.COMPLETED
+    ));
 
     return (
         <div className="relative">
+
             {/* Left Sidebar */}
             <div className="absolute left-0 top-0 h-screen w-80 border-r border-gray-200">
+                {/* Profile UI Componenet */ }
                 <Profile name={user.name} email={user.email} avatar={user.avatar}/>
+
+                {/* Compose Button */}
                 <Button
                     onClick={handleComposeEmail}
                     className="bg-white border-2 border-green-600 w-80 mx-2 text-green-600 hover:bg-green-50 cursor-pointer hover:font-bold"
                 >
                     Compose
                 </Button>
+                {/* SideTab UI componenet */}
                 <SideTab
                     activeTab={activeTab}
                     counts={{scheduled: scheduledCount, sent: sentCount}}
@@ -99,12 +112,6 @@ const DashboardPage = () => {
                         <h1 className="text-3xl font-bold text-gray-900 capitalize">
                             {activeTab} Emails ({filteredEmails.length})
                         </h1>
-                        <button
-                            onClick={() => window.location.reload()}
-                            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
-                        >
-                            Refresh
-                        </button>
                     </div>
 
                     {/* Content */}
@@ -133,7 +140,6 @@ const DashboardPage = () => {
                                     key={email.id}
                                     email={email}
                                     onClick={handleEmailClick}
-                                    onCancel={activeTab === 'scheduled' ? handleCancelEmail : undefined}
                                 />
                             ))}
                         </div>
@@ -146,7 +152,6 @@ const DashboardPage = () => {
                 <EmailDetailModal
                     email={selectedEmail}
                     onClose={handleCloseModal}
-                    onCancel={selectedEmail.status === 'SCHEDULED' ? handleCancelEmail : undefined}
                 />
             )}
         </div>
