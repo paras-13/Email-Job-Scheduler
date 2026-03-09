@@ -58,3 +58,12 @@ export interface SendEmailPayload {
     subject: string;
     bodyHtml: string;
 }
+
+export interface FetchEmailResponse{
+    email: DbParentEmailRequest,
+    recipients: {
+        emailId: number;
+        recipientEmail: string;
+        sentAt: Date | null;
+    }[]
+}
