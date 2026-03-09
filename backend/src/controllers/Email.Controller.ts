@@ -5,33 +5,53 @@ import { EMAIL_DELAY, PARENT_EMAIL_STATE, RECIPIENT_EMAIL_STATE } from "../utils
 import type { 
         ComposeEmailRequest, 
         DbParentEmailRequest, 
+        FetchEmailResponse, 
         ParentEmailRequest, 
         RecipientEmailRequest, 
-        SendEmailPayload }  from "../types/email.js";
+        SendEmailPayload 
+}  from "../types/email.js";
 
 export const fetchEmails = async (req: Request, res: Response) => {
-    const { id } = req.body;
-    if(!id) {
-        return res.status(400).json({ message: "sender id is required" });
-    }
+  const { id } = req.body;
 
-    try {
-        const emailData = await prisma.email.findMany({
-      where: { senderId: Number.parseInt(String(id), 10) },
-      orderBy: { createdAt: "desc" },
+  try {
+    const emails: DbParentEmailRequest[] = await prisma.email.findMany({
+      where: { senderId: id },
+      orderBy: { sendAt: "desc" },
+    });
+
+    const response: FetchEmailResponse[] = await Promise.all(
+      emails.map(async (email) => {
+        const recipients: {
+            emailId: number;
+            recipientEmail: string;
+            sentAt: Date | null;
+        }[] = await prisma.emailRecipient.findMany({
+          where: { emailId: email.id },
+          select: {
+            emailId: true,
+            recipientEmail: true,
+            sentAt: true,
+          },
         });
-        res.status(200).json({ emailData });
-  } catch (err) {
-        console.error(err);
-        res.status(500).json({ message: "Server error in fetching email" });
-    }
+
+        return { email, recipients };
+      })
+    );
+
+    res.status(200).json({ data: response });
+  }
+  catch (err) {
+    res.status(500).json({ message: "Internal Server Error" });
+  }
 };
+
 
 export const composeEmail = async (req: Request, res: Response) => {
     try {
         const emailData: ComposeEmailRequest = req.body;
         let delay=0;
-        console.log(emailData)
+        // console.log(emailData)
         const sender = await prisma.user.findUnique({
             where: { id: emailData.senderId },
             select: { name: true, email: true }
@@ -71,7 +91,10 @@ export const composeEmail = async (req: Request, res: Response) => {
         // console.log('Email saved to database with ID:', savedEmail.id);
 
         // Saving recipient data
-        const createdRecipients: {id: number; recipientEmail: string}[] = await Promise.all(
+        const createdRecipients: {
+            id: number;
+            recipientEmail: string 
+        }[] = await Promise.all(
             emailData.recipients.map((recipientEmail) => {
                 const recipientDetail: RecipientEmailRequest = {
                     emailId: savedEmail.id,
@@ -118,25 +141,10 @@ export const composeEmail = async (req: Request, res: Response) => {
             })
         );
 
-        // if (delay > 0) {
-        //     await emailQueue.add(`email-${savedEmail.id}`, jobPayload, {
-        //         delay,
-        //         removeOnComplete: true,
-        //         removeOnFail: false
-        //     });
-        // } else {
-        //     await sendEmail(jobPayload);
-        // }
-
         const message = emailData.sendAt
             ? "Email scheduled successfully!"
             : "Email sent successfully!";
 
-        // res.status(201).json({
-        //     success: true,
-        //     message,
-        //     emailId: savedEmail.id
-        // });
         res.status(200).json({success: true, message});
     }
     catch(error) {
