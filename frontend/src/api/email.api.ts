@@ -1,5 +1,5 @@
 import apiClient from "../axios"
-import type { ComposeEmailRequest, Email, EmailResponse } from "../types/email"
+import type { ComposeEmailRequest, EmailResponse, FetchEmailRequest } from "../types/email"
 
 export const composeEmail = async (emailData: ComposeEmailRequest): Promise<EmailResponse> => {
     console.log('Sending email data:', emailData);
@@ -7,18 +7,7 @@ export const composeEmail = async (emailData: ComposeEmailRequest): Promise<Emai
     return response.data;
 }
 
-// Future APIs for managing emails
-export const getEmails = async (id: number):Promise<{data: Email[]}> => {
+export const getEmails = async (id: number):Promise<FetchEmailRequest[]> => {
     const response = await apiClient.post('/email/fetch', {id});
-    return response.data;
-}
-
-export const getEmailById = async (id: number) => {
-    const response = await apiClient.get(`/email/${id}`);
-    return response.data;
-}
-
-export const cancelScheduledEmail = async (id: number) => {
-    const response = await apiClient.patch(`/email/${id}/cancel`);
-    return response.data;
+    return response.data.data;
 }
