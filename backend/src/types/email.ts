@@ -59,7 +59,7 @@ export interface SendEmailPayload {
     bodyHtml: string;
 }
 
-export interface FetchEmailResponse{
+export interface FetchEmailResponse {
     email: DbParentEmailRequest,
     recipients: {
         emailId: number;
