@@ -7,3 +7,8 @@ export const EMAIL_ACTIONS = {
   SET_HOURLY_LIMIT: "SET_HOURLY_LIMIT",
   RESET: "RESET"
 }
+
+export const EMAIL_STATE = {
+    PROCESSING: "PROCESSING",
+    COMPLETED: "COMPLETED",
+}
