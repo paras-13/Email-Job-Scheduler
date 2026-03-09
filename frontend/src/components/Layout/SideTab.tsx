@@ -3,7 +3,7 @@ import { GoClock } from "react-icons/go";
 import { LuSend } from "react-icons/lu";
 
 interface SideTabProps {
-  activeTab: 'scheduled' | 'sent';
+  activeTab: string;
   counts: {
     scheduled: number;
     sent: number;
@@ -52,7 +52,7 @@ const SideTab: React.FC<SideTabProps> = ({ activeTab, counts, onTabChange }) => 
               <span>{tab.label}</span>
             </div>
             <span className={`
-              px-2 py-1 rounded-full text-xs font-semibold min-w-[20px] text-center
+              px-2 py-1 rounded-full text-xs font-semibold min-w-5 text-center
               ${activeTab === tab.key
                 ? 'bg-white bg-opacity-50'
                 : 'bg-white bg-opacity-70'
