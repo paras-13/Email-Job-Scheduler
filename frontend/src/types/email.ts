@@ -19,11 +19,33 @@ export interface Email {
     recipients: string[];
     subject: string;
     bodyHtml: string;
-    sendAt?: string;
-    delaySeconds: number;
-    hourlyLimit: number;
-    sentAt?: string,
-    status: EmailStatus;
+    sendAt: string;
+    status: string;
+    createdAt: string;
+    completedAt?: string | null;
+    sentAt?: string | null;
+    delaySeconds?: number;
+    hourlyLimit?: number;
 }
 
-export type EmailStatus = 'SCHEDULED' | 'SENT';
+export interface FetchEmailRequest {
+    email: {
+        id: number;
+        senderId: number;
+        subject: string;
+        bodyHtml: string;
+        sendAt: string;
+        status: string;
+        totalRecipients: number;
+        sentCount: number | null;
+        failedCount: number | null;
+        createdAt: string;
+        completedAt: string | null;
+    }
+    recipients: {
+        emailId: number;
+        recipientEmail: string;
+        sentAt: string | null;
+    }[]
+}
+
